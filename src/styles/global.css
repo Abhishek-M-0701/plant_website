@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* TYPOGRAPHY TOKENS */
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Inter', system-ui, sans-serif;
+
+    /* LIGHT THEME (Default) */
+    --background: #F8FAF7;
+    --surface: #FFFFFF;
+    --surface-glass: rgba(255, 255, 255, 0.7);
+    --primary: #2E7D32;
+    --primary-hover: #1B5E20;
+    --secondary: #66BB6A;
+    --secondary-hover: #4CAF50;
+    --accent: #81C784;
+    --text-main: #1F2937;
+    --text-muted: #6B7280;
+    --border: rgba(0, 0, 0, 0.08);
+    --glow: rgba(76, 175, 80, 0.15);
+    
+    /* SHADOWS */
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.05);
+    --shadow-elegant: 0 10px 40px rgba(46, 125, 50, 0.08);
+    --shadow-glass: 0 8px 32px rgba(31, 38, 135, 0.07);
+  }
+
+  /* DARK THEME */
+  .dark {
+    --background: #08130C;
+    --surface: #102019;
+    --surface-glass: rgba(16, 32, 25, 0.6);
+    --primary: #4CAF50;
+    --primary-hover: #66BB6A;
+    --secondary: #388E3C;
+    --secondary-hover: #2E7D32;
+    --accent: #8BC34A;
+    --text-main: #F9FAFB;
+    --text-muted: #9CA3AF;
+    --border: rgba(255, 255, 255, 0.1);
+    --glow: rgba(76, 175, 80, 0.25);
+    
+    --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.4);
+    --shadow-elegant: 0 10px 40px rgba(76, 175, 80, 0.15);
+    --shadow-glass: 0 8px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  /* FOREST THEME (Deep organic) */
+  .theme-forest {
+    --background: #040d06;
+    --surface: #0a1f11;
+    --surface-glass: rgba(10, 31, 17, 0.7);
+    --primary: #059669;
+    --primary-hover: #10b981;
+    --secondary: #047857;
+    --secondary-hover: #059669;
+    --accent: #34d399;
+    --text-main: #ecfdf5;
+    --text-muted: #a7f3d0;
+    --border: rgba(52, 211, 153, 0.15);
+    --glow: rgba(16, 185, 129, 0.2);
+  }
+
+  /* GLOBAL OVERRIDES */
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-background text-text font-body transition-colors duration-500 ease-in-out;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-heading tracking-tight;
+  }
+
+  ::selection {
+    @apply bg-primary text-white;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-surfaceGlass backdrop-blur-glass border border-border shadow-glass;
+  }
+}

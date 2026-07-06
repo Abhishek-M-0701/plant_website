@@ -1,0 +1,277 @@
+import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { SlidersHorizontal, X, Filter } from 'lucide-react';
+import { Helmet } from 'react-helmet-async';
+import { useSearch } from '../context/SearchContext';
+import { FadeUp, Reveal } from '../animations/wrappers';
+import { SectionWrapper, Container, Grid, Flex } from '../components/layout';
+import { SearchInput, Select } from '../components/forms';
+import PlantCard from '../components/plant/PlantCard';
+import QuickViewModal from '../components/plant/QuickViewModal';
+import Button from '../components/ui/Button';
+import { formatPrice } from '../utils';
+
+// ─── Filter config ────────────────────────────────────────────────────────────
+const CATEGORY_OPTIONS = ['Indoor', 'Outdoor', 'Flowering', 'Succulents', 'Herbal', 'Fruit'];
+const CARE_OPTIONS = ['Easy', 'Moderate', 'Expert'];
+const LIGHT_OPTIONS = ['Low Light', 'Indirect Light', 'Bright Light', 'Full Sun'];
+const WATER_OPTIONS = ['Low', 'Medium', 'High'];
+const SORT_OPTIONS = [
+  { value: 'popular', label: 'Most Popular' },
+  { value: 'newest', label: 'New Arrivals' },
+  { value: 'price-low', label: 'Price: Low → High' },
+  { value: 'price-high', label: 'Price: High → Low' },
+  { value: 'a-z', label: 'A → Z' },
+  { value: 'z-a', label: 'Z → A' },
+  { value: 'rating', label: 'Top Rated' },
+];
+
+// ─── Sidebar Filters ──────────────────────────────────────────────────────────
+function FilterSection({ title, options, selected, onToggle }) {
+  return (
+    <div className="mb-6">
+      <h4 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-3">{title}</h4>
+      <div className="flex flex-col gap-2">
+        {options.map((opt) => {
+          const active = selected.includes(opt);
+          return (
+            <label key={opt} className="flex items-center gap-2.5 cursor-pointer group">
+              <span
+                className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
+                  active ? 'border-primary bg-primary' : 'border-border group-hover:border-primary'
+                }`}
+              >
+                {active && (
+                  <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </span>
+              <input type="checkbox" className="sr-only" checked={active} onChange={() => onToggle(opt)} />
+              <span className={`text-sm transition-colors ${active ? 'text-text font-medium' : 'text-text-muted group-hover:text-text'}`}>
+                {opt}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function FilterSidebar({ onClose, isMobile = false }) {
+  const {
+    filters, sortKey, setSortKey,
+    toggleCategory, toggleCareLevel, toggleLight, toggleWater,
+    setFilter, resetFilters, activeFilterCount,
+  } = useSearch();
+
+  return (
+    <div className={isMobile ? 'p-6' : ''}>
+      <div className="flex items-center justify-between mb-6">
+        <h3 className="font-heading text-lg font-bold text-text flex items-center gap-2">
+          <SlidersHorizontal className="w-5 h-5 text-primary" />
+          Filters
+          {activeFilterCount > 0 && (
+            <span className="px-2 py-0.5 rounded-full bg-primary text-white text-xs font-bold">
+              {activeFilterCount}
+            </span>
+          )}
+        </h3>
+        <div className="flex gap-2">
+          {activeFilterCount > 0 && (
+            <button onClick={resetFilters} className="text-xs text-primary hover:underline font-medium">
+              Reset all
+            </button>
+          )}
+          {isMobile && (
+            <button onClick={onClose} className="p-1 text-text-muted hover:text-text">
+              <X className="w-5 h-5" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <FilterSection title="Category" options={CATEGORY_OPTIONS} selected={filters.categories} onToggle={toggleCategory} />
+      <FilterSection title="Care Level" options={CARE_OPTIONS} selected={filters.careLevel} onToggle={toggleCareLevel} />
+      <FilterSection title="Sunlight" options={LIGHT_OPTIONS} selected={filters.light} onToggle={toggleLight} />
+      <FilterSection title="Water Needs" options={WATER_OPTIONS} selected={filters.water} onToggle={toggleWater} />
+
+      <div className="mb-6">
+        <h4 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-3">Special</h4>
+        <div className="flex flex-col gap-2">
+          {[
+            { key: 'petFriendly', label: '🐾 Pet Friendly' },
+            { key: 'airPurifying', label: '🌿 Air Purifying' },
+            { key: 'inStock', label: '✅ In Stock Only' },
+          ].map(({ key, label }) => (
+            <label key={key} className="flex items-center gap-2.5 cursor-pointer group">
+              <span className={`w-4 h-4 rounded flex items-center justify-center border transition-colors ${
+                filters[key] ? 'border-primary bg-primary' : 'border-border group-hover:border-primary'
+              }`}>
+                {filters[key] && (
+                  <svg className="w-2.5 h-2.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                  </svg>
+                )}
+              </span>
+              <input type="checkbox" className="sr-only" checked={!!filters[key]} onChange={() => setFilter(key, !filters[key])} />
+              <span className={`text-sm transition-colors ${filters[key] ? 'text-text font-medium' : 'text-text-muted group-hover:text-text'}`}>
+                {label}
+              </span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      {/* CTA card */}
+      <div className="p-4 bg-primary/5 border border-primary/10 rounded-2xl text-center">
+        <p className="text-2xl mb-2">🌱</p>
+        <p className="text-sm font-semibold text-text mb-1">Not sure which plant?</p>
+        <p className="text-xs text-text-muted mb-3">Take our quick quiz to find your perfect plant match.</p>
+        <Button fullWidth size="sm">Take Plant Quiz</Button>
+      </div>
+    </div>
+  );
+}
+
+// ─── Main Shop Page ───────────────────────────────────────────────────────────
+export default function Shop() {
+  const { query, setQuery, results, sortKey, setSortKey, activeFilterCount } = useSearch();
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [quickViewPlant, setQuickViewPlant] = useState(null);
+
+  return (
+    <>
+      <Helmet>
+        <title>Shop Plants | GreenNest Nursery — Premium Indian Plants Online</title>
+        <meta name="description" content="Browse 40+ indoor, outdoor, herbal, and flowering plants. Filter by care level, light, water needs. Free delivery above ₹999." />
+      </Helmet>
+
+      <SectionWrapper className="pt-28 md:pt-32 pb-24 min-h-screen">
+        <Container>
+
+          {/* Page header */}
+          <div className="mb-8 md:mb-12">
+            <Reveal><h1 className="text-4xl md:text-5xl font-heading font-bold text-text mb-3">Plant Collection</h1></Reveal>
+            <FadeUp delay={0.1}>
+              <p className="text-text-muted max-w-xl">
+                Discover {results.length}+ handpicked Indian plants for every space, skill level, and budget.
+              </p>
+            </FadeUp>
+          </div>
+
+          {/* Controls bar */}
+          <div className="flex flex-col sm:flex-row gap-4 mb-8 pb-8 border-b border-border">
+            <SearchInput
+              placeholder='Try "Snake Plant", "Tulsi", or "Air Purifying"…'
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              className="flex-1"
+              aria-label="Search plants"
+            />
+            <div className="flex gap-3 shrink-0">
+              <Select
+                options={SORT_OPTIONS}
+                value={sortKey}
+                onChange={(e) => setSortKey(e.target.value)}
+                aria-label="Sort plants"
+                className="min-w-[180px]"
+              />
+              <button
+                onClick={() => setMobileFiltersOpen(true)}
+                className="lg:hidden flex items-center gap-2 px-4 py-3 rounded-xl border border-border bg-surface text-text text-sm font-medium hover:border-primary transition-colors relative"
+                aria-label="Open filters"
+              >
+                <Filter className="w-4 h-4" /> Filters
+                {activeFilterCount > 0 && (
+                  <span className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-primary text-white text-[10px] font-bold rounded-full flex items-center justify-center">
+                    {activeFilterCount}
+                  </span>
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Main layout: sidebar + grid */}
+          <div className="flex gap-8 items-start">
+
+            {/* Desktop Sidebar */}
+            <aside className="hidden lg:block w-64 shrink-0 sticky top-28">
+              <FilterSidebar />
+            </aside>
+
+            {/* Product grid */}
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center justify-between mb-5">
+                <p className="text-sm text-text-muted">
+                  Showing <span className="font-semibold text-text">{results.length}</span> plants
+                </p>
+              </div>
+
+              <AnimatePresence mode="popLayout">
+                {results.length === 0 ? (
+                  <motion.div
+                    key="empty"
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className="py-24 flex flex-col items-center text-center"
+                  >
+                    <span className="text-6xl mb-4">🔍</span>
+                    <h3 className="text-xl font-heading font-bold text-text mb-2">No plants found</h3>
+                    <p className="text-text-muted mb-6">Try adjusting your filters or search term.</p>
+                    <Button variant="outline" onClick={() => {}}>Clear All Filters</Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    layout
+                    className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"
+                  >
+                    {results.map((plant) => (
+                      <PlantCard
+                        key={plant.id}
+                        plant={plant}
+                        onQuickView={setQuickViewPlant}
+                      />
+                    ))}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </Container>
+      </SectionWrapper>
+
+      {/* Mobile filter drawer */}
+      <AnimatePresence>
+        {mobileFiltersOpen && (
+          <>
+            <motion.div
+              key="filter-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileFiltersOpen(false)}
+              className="fixed inset-0 z-[60] bg-black/50 backdrop-blur-sm"
+              aria-hidden="true"
+            />
+            <motion.div
+              key="filter-drawer"
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 28, stiffness: 220 }}
+              className="fixed top-0 left-0 bottom-0 z-[70] w-full max-w-xs bg-surface shadow-2xl overflow-y-auto"
+            >
+              <FilterSidebar isMobile onClose={() => setMobileFiltersOpen(false)} />
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
+
+      {/* Quick View Modal */}
+      <QuickViewModal plant={quickViewPlant} onClose={() => setQuickViewPlant(null)} />
+    </>
+  );
+}
