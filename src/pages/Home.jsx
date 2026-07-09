@@ -10,79 +10,15 @@ import Button from '../components/ui/Button';
 import PlantCard from '../components/plant/PlantCard';
 import { usePlants } from '../hooks/usePlants';
 
-const STATS = [
-  { label: 'Happy Customers', value: '3,000+', title: 'Trusted by' },
-  { label: 'Plants Delivered', value: '1,500+', title: 'Sourced Fresh' },
-  { label: 'Premium Varieties', value: '25+', title: 'Curated' },
-  { label: 'Customer Rating', value: '4.9★', title: 'Average' },
-  { label: 'Years of Experience', value: '10+', title: 'Expertise' }
+const BRAND_FEATURES = [
+  { label: 'Sourced fresh from local greenhouses', value: 'Nursery Fresh', title: 'Fresh Plants' },
+  { label: 'Custom protective plant frames', value: 'Safe Transit', title: 'Secure Box' },
+  { label: 'Curated healthy indoor & outdoor species', value: 'Curated Varieties', title: 'Wide Selection' },
+  { label: 'Chat directly for expert diagnosis & guides', value: 'Nursery Care', title: 'Care Desk' },
+  { label: 'Order directly to your home via chat checkout', value: 'Fast Access', title: 'WhatsApp Order' }
 ];
 
-const MEDICINAL_PLANTS = [
-  {
-    name: 'Aloe Vera',
-    sciName: 'Aloe barbadensis miller',
-    desc: 'Known as the plant of immortality, Aloe Vera yields a soothing cooling gel loaded with vitamins and antioxidants.',
-    benefits: 'Heals minor burns, insect bites, and supports high skin hydration.',
-    airPurifying: 'Absorbs formaldehyde and releases oxygen at night.',
-    emoji: '🌿',
-    image: 'https://images.unsplash.com/photo-1596547609652-9fc5d8d42850?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    name: 'Tulsi',
-    sciName: 'Ocimum tenuiflorum',
-    desc: 'The Holy Basil is India\'s most sacred herb, boasting powerful adaptogenic properties that relieve physiological stress.',
-    benefits: 'Boosts immunity, relieves respiratory coughs, and fights viruses.',
-    airPurifying: 'Highly active carbon purifier that emits oxygen 20 hours a day.',
-    emoji: '🍃',
-    image: 'https://images.unsplash.com/photo-1608797178974-15b35a61d121?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    name: 'Neem',
-    sciName: 'Azadirachta indica',
-    desc: 'Neem is a legendary antiseptic tree used in organic cosmetic skincare and agricultural pest management for centuries.',
-    benefits: 'Antibacterial, skin protection, and acts as an organic insect repellent.',
-    airPurifying: 'Filters sulfur dioxide and toxic particulate matter.',
-    emoji: '🌱',
-    image: 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    name: 'Lavender',
-    sciName: 'Lavandula angustifolia',
-    desc: 'Prized worldwide for its soothing purple blossoms and sweet essential oils that quiet the nervous system.',
-    benefits: 'Improves sleep patterns, relieves stress, and aids aromatherapy.',
-    airPurifying: 'Calms breathing and provides a natural botanical scent.',
-    emoji: '🪻',
-    image: 'https://images.unsplash.com/photo-1528183429752-a97d0bf99b5a?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    name: 'Snake Plant',
-    sciName: 'Sansevieria trifasciata',
-    desc: 'An architectural marvel that tolerates low lighting while actively filtering heavy indoor airborne pollutants.',
-    benefits: 'Releases high-volume oxygen at night, supporting deep sleep.',
-    airPurifying: 'Removes toxic benzene, formaldehyde, and xylene fumes.',
-    emoji: '🪴',
-    image: 'https://images.unsplash.com/photo-1593696954577-ab3d39317b97?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    name: 'Peace Lily',
-    sciName: 'Spathiphyllum wallisii',
-    desc: 'An elegant low-light bloomer with glossy green leaves and stark hood-like white sails.',
-    benefits: 'Filters mold spores from ambient bathroom humidity.',
-    airPurifying: 'Clears benzene, trichloroethylene, and VOC pollutants.',
-    emoji: '🤍',
-    image: 'https://images.unsplash.com/photo-1593280443077-ae46e0100ad1?auto=format&fit=crop&q=80&w=400'
-  },
-  {
-    name: 'Mint (Pudina)',
-    sciName: 'Mentha spicata',
-    desc: 'A cooling, fast-growing herb whose leaves deliver a crisp punch to summer recipes and traditional remedies.',
-    benefits: 'Supports active stomach digestion and provides quick respiratory relief.',
-    airPurifying: 'Emits a fresh, bug-repelling natural essential fragrance.',
-    emoji: '🍃',
-    image: 'https://images.unsplash.com/photo-1628557573936-9b9a997bca04?auto=format&fit=crop&q=80&w=400'
-  }
-];
+
 
 const REVIEWS = [
   {
@@ -127,6 +63,12 @@ export default function Home() {
   const [activeFaq, setActiveFaq] = useState(null);
   const [subscriberEmail, setSubscriberEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+
+  // Featured medicinal plants for homepage Apothecary section
+  const featuredMedicinals = useMemo(() => {
+    const ids = ['tulsi-rama', 'aloe-vera-barb', 'neem-tree', 'ashwagandha-ginseng'];
+    return plants.filter(p => ids.includes(p.id)).slice(0, 4);
+  }, [plants]);
 
   // Filter plants by tab
   const favoritePlants = useMemo(() => {
@@ -223,20 +165,22 @@ export default function Home() {
 
           </div>
 
-          {/* Stats Bar */}
-          <div className="grid grid-cols-2 md:grid-cols-5 gap-6 pt-20">
-            {STATS.map((stat, i) => (
+          {/* Brand Features List */}
+          <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 pt-20">
+            {BRAND_FEATURES.map((feature, i) => (
               <motion.div 
                 key={i} 
                 initial={{ opacity: 0, y: 15 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 transition={{ delay: i * 0.1 }}
-                className="bg-white p-6 rounded-3xl border border-border shadow-soft text-center group hover:-translate-y-1 transition-all"
+                className="bg-white p-6 rounded-3xl border border-border shadow-soft text-center group hover:-translate-y-1 transition-all flex flex-col justify-between"
               >
-                <span className="text-[10px] text-text-muted font-bold block mb-1 uppercase tracking-wider">{stat.title}</span>
-                <h4 className="text-3xl font-heading font-extrabold text-primary mb-1">{stat.value}</h4>
-                <p className="text-xs text-text font-semibold">{stat.label}</p>
+                <div className="space-y-2">
+                  <span className="text-[10px] text-primary font-bold block uppercase tracking-wider">{feature.title}</span>
+                  <h4 className="text-lg font-heading font-extrabold text-text mb-1 leading-snug">{feature.value}</h4>
+                  <p className="text-xs text-text-muted leading-relaxed font-medium">{feature.label}</p>
+                </div>
               </motion.div>
             ))}
           </div>
@@ -260,42 +204,9 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-8">
-            {/* Horizontal slider of medicinal cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {MEDICINAL_PLANTS.slice(0, 4).map((med, idx) => (
-                <motion.div
-                  key={idx}
-                  whileHover={{ y: -8 }}
-                  className="bg-background rounded-[2.2rem] border border-border/80 overflow-hidden shadow-soft flex flex-col group transition-shadow duration-300"
-                >
-                  <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100">
-                    <img 
-                      src={med.image} 
-                      alt={med.name} 
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-6 flex-1 flex flex-col space-y-3">
-                    <div className="flex items-center gap-2">
-                      <span className="text-2xl">{med.emoji}</span>
-                      <div>
-                        <h4 className="font-heading font-bold text-text text-base leading-tight">{med.name}</h4>
-                        <p className="text-[11px] italic text-text-muted">{med.sciName}</p>
-                      </div>
-                    </div>
-                    <p className="text-xs text-text-muted leading-relaxed font-medium">
-                      {med.desc}
-                    </p>
-                    <div className="pt-2 border-t border-border/40 space-y-1.5 mt-auto">
-                      <p className="text-[11px] text-primary font-bold">
-                        ❤️ Medical: <span className="text-text-muted font-medium">{med.benefits}</span>
-                      </p>
-                      <p className="text-[11px] text-teal-600 font-bold">
-                        🍃 Purifies: <span className="text-text-muted font-medium">{med.airPurifying}</span>
-                      </p>
-                    </div>
-                  </div>
-                </motion.div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {featuredMedicinals.map((plant) => (
+                <PlantCard key={plant.id} plant={plant} />
               ))}
             </div>
           </div>
@@ -436,57 +347,6 @@ export default function Home() {
                 </div>
               );
             })}
-          </div>
-        </Container>
-      </section>
-
-      {/* ─── 6. LUXURY NEWSLETTER ─── */}
-      <section className="py-20 bg-white">
-        <Container>
-          <div className="bg-[#102019] rounded-[40px] p-12 lg:p-20 text-center relative overflow-hidden shadow-elegant text-white">
-            {/* Absolute background patterns */}
-            <div className="absolute inset-0 bg-cover bg-center opacity-10 mix-blend-overlay" style={{ backgroundImage: `url('https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&q=80&w=800')` }} />
-            <div className="absolute top-0 right-0 w-64 h-64 bg-primary/20 rounded-full blur-[100px]" />
-            
-            <div className="relative z-10 max-w-2xl mx-auto space-y-6">
-              <h2 className="text-3xl lg:text-5xl font-heading font-extrabold">Get the Green in Your Inbox</h2>
-              <p className="text-white/80 text-sm max-w-md mx-auto leading-relaxed font-medium">
-                Subscribe for exclusive plant care guides, discount codes, and fresh seasonal arrival updates.
-              </p>
-
-              <AnimatePresence mode="wait">
-                {subscribed ? (
-                  <motion.div 
-                    initial={{ scale: 0.9, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={{ scale: 0.9, opacity: 0 }}
-                    className="p-4 bg-primary/20 border border-primary/40 rounded-full max-w-md mx-auto text-sm font-bold text-[#81C784]"
-                  >
-                    ✓ Successfully subscribed to GreenNest newsletters!
-                  </motion.div>
-                ) : (
-                  <motion.form 
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-4" 
-                    onSubmit={handleSubscribe}
-                  >
-                    <input 
-                      type="email" 
-                      placeholder="Enter your email..." 
-                      value={subscriberEmail}
-                      onChange={(e) => setSubscriberEmail(e.target.value)}
-                      className="flex-grow px-6 py-4 rounded-full bg-white/10 border border-white/20 focus:border-[#81C784] focus:ring-2 focus:ring-[#81C784]/20 outline-none transition-all text-white placeholder-white/50 text-sm font-semibold"
-                      required
-                    />
-                    <Button type="submit" size="lg" className="rounded-full bg-primary hover:bg-primary-hover text-white font-bold text-xs whitespace-nowrap px-8 shadow-elegant">
-                      Subscribe
-                    </Button>
-                  </motion.form>
-                )}
-              </AnimatePresence>
-            </div>
           </div>
         </Container>
       </section>

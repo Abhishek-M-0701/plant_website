@@ -38,32 +38,6 @@ export const Footer = () => {
             <p className="text-text-muted text-sm leading-relaxed">
               Breathe fresh life into your modern home, office, and living spaces with hand-selected premium foliage.
             </p>
-            {/* Newsletter Subscription */}
-            <div className="space-y-2 pt-2">
-              <h5 className="text-xs font-bold uppercase tracking-wider text-text">Join The Green Club</h5>
-              <form onSubmit={(e) => { e.preventDefault(); alert('Welcome to the Green Club!'); }} className="flex gap-2">
-                <input
-                  type="email"
-                  required
-                  placeholder="Enter email address..."
-                  className="flex-grow px-3 py-2 text-xs rounded-xl border border-border bg-background focus:outline-none focus:ring-1 focus:ring-primary font-semibold text-text"
-                />
-                <button type="submit" className="px-4 py-2 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-hover transition-colors">
-                  Join
-                </button>
-              </form>
-            </div>
-            <div className="flex gap-4 pt-2">
-              <a href="#" aria-label="Instagram" className="w-10 h-10 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 text-text hover:bg-primary hover:text-white transition-colors">
-                <InstagramIcon />
-              </a>
-              <a href="#" aria-label="Twitter / X" className="w-10 h-10 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 text-text hover:bg-primary hover:text-white transition-colors">
-                <TwitterIcon />
-              </a>
-              <a href="#" aria-label="Facebook" className="w-10 h-10 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 text-text hover:bg-primary hover:text-white transition-colors">
-                <FacebookIcon />
-              </a>
-            </div>
           </div>
 
           {/* Quick Links */}
@@ -83,7 +57,6 @@ export const Footer = () => {
             <ul className="flex flex-col gap-3.5 text-sm">
               <li><Link to="/contact" className="text-text-muted hover:text-primary transition-colors">Help Center & FAQ</Link></li>
               <li><Link to="/contact" className="text-text-muted hover:text-primary transition-colors">Transit Guarantees</Link></li>
-              <li><Link to="/about" className="text-text-muted hover:text-primary transition-colors">About Our Story</Link></li>
               <li><Link to="/contact" className="text-text-muted hover:text-primary transition-colors">Contact Support</Link></li>
             </ul>
           </div>

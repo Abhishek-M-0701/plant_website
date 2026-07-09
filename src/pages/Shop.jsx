@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { SlidersHorizontal, X, Filter } from 'lucide-react';
+import { SlidersHorizontal, X, Filter, Leaf } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { useSearch } from '../context/SearchContext';
 import { FadeUp, Reveal } from '../animations/wrappers';
@@ -158,8 +159,8 @@ function FilterSidebar({ onClose, isMobile = false }) {
       </div>
 
       {/* CTA card */}
-      <div className="p-4 bg-primary/5 border border-primary/10 rounded-2xl text-center">
-        <p className="text-2xl mb-2">🌱</p>
+      <div className="p-4 bg-primary/5 border border-primary/10 rounded-2xl text-center flex flex-col items-center">
+        <Leaf className="w-6 h-6 text-primary mb-2" />
         <p className="text-sm font-semibold text-text mb-1">Not sure which plant?</p>
         <p className="text-xs text-text-muted mb-3">Take our quick quiz to find your perfect plant match.</p>
         <Button fullWidth size="sm">Take Plant Quiz</Button>
@@ -176,6 +177,30 @@ export default function Shop() {
   } = useSearch();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickViewPlant, setQuickViewPlant] = useState(null);
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const category = params.get('category');
+    const tag = params.get('tag');
+    const q = params.get('query');
+
+    if (category || tag || q) {
+      resetFilters();
+      if (category) {
+        setFilter('categories', [category]);
+      }
+      if (tag) {
+        if (tag === 'air-purifying') setFilter('airPurifying', true);
+        if (tag === 'pet-friendly') setFilter('petFriendly', true);
+        if (tag === 'lucky') setFilter('beginnerFriendly', true);
+        if (tag === 'bonsai') setFilter('categories', ['Succulents']);
+      }
+      if (q) {
+        setQuery(q);
+      }
+    }
+  }, [location.search]);
 
   return (
     <>

@@ -62,10 +62,15 @@ export default function Cart() {
   const handleWhatsAppCheckout = () => {
     if (items.length === 0) return;
     
+    if (!nameInput.trim() || !locationInput.trim() || !dateInput) {
+      alert('Please fill out your Name, Location, and Preferred Delivery Date before checking out.');
+      return;
+    }
+    
     const waUrl = generateWhatsAppCartMessage(items, {
-      name: nameInput.trim() || undefined,
-      location: locationInput.trim() || undefined,
-      deliveryDate: dateInput || undefined,
+      name: nameInput.trim(),
+      location: locationInput.trim(),
+      deliveryDate: dateInput,
     });
     
     window.open(waUrl, '_blank', 'noopener,noreferrer');
@@ -276,7 +281,7 @@ export default function Cart() {
                   <div className="space-y-3.5">
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                        Customer Name
+                        Customer Name <span className="text-red-500">*</span>
                       </label>
                       <input 
                         type="text" 
@@ -290,7 +295,7 @@ export default function Cart() {
 
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                        Delivery Location / City
+                        Delivery Location / City <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
@@ -307,7 +312,7 @@ export default function Cart() {
 
                     <div className="space-y-2">
                       <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
-                        Preferred Delivery Date
+                        Preferred Delivery Date <span className="text-red-500">*</span>
                       </label>
                       <div className="relative">
                         <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />

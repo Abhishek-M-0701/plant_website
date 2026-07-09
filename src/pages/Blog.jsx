@@ -323,30 +323,6 @@ export default function Blog() {
             </Grid>
           </div>
 
-          {/* Luxury Newsletter */}
-          <div className="mt-28 p-12 md:p-16 bg-[#1B4332] text-white rounded-[3rem] text-center shadow-elegant space-y-6 relative overflow-hidden">
-            <div className="absolute top-[-30%] right-[-10%] w-96 h-96 bg-primary/20 rounded-full blur-[80px]" />
-            <Sparkles className="w-10 h-10 text-amber-400 mx-auto" />
-            <h2 className="text-3xl md:text-4xl font-heading font-extrabold text-white">
-              Subscribe to the Journal
-            </h2>
-            <p className="text-sm text-white/80 max-w-md mx-auto leading-relaxed font-medium">
-              Join 5,000+ plant lovers. Get weekly botanical care journals, propagation guides, and priority collection launch codes.
-            </p>
-            <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto pt-4 relative z-10">
-              <input
-                type="email"
-                required
-                placeholder="Enter your email address..."
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="flex-grow px-6 py-3.5 rounded-full bg-white/10 text-white border border-white/20 placeholder-white/50 text-sm focus:outline-none focus:ring-2 focus:ring-white/40 focus:border-white transition-all font-medium"
-              />
-              <Button type="submit" className="bg-white text-[#1B4332] hover:bg-white/95 rounded-full px-8 py-3.5 font-bold text-xs">
-                {subscribed ? 'Subscribed ✓' : 'Subscribe'}
-              </Button>
-            </form>
-          </div>
 
         </Container>
       </SectionWrapper>

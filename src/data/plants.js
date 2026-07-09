@@ -65,7 +65,7 @@ export const CATEGORIES = [
     name: 'Indoor Plants',
     slug: 'Indoor',
     description: 'Transform your interiors with lush air-purifying greenery',
-    image: '/images/plants/indoor/snake-plant.webp',
+    image: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&q=80&w=400',
     count: 35,
     color: 'from-emerald-500 to-green-700'
   },
@@ -74,7 +74,7 @@ export const CATEGORIES = [
     name: 'Outdoor Plants',
     slug: 'Outdoor',
     description: 'Bring colour and life to your garden & balcony',
-    image: '/images/plants/outdoor/jasmine-mogra.webp',
+    image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&q=80&w=400',
     count: 35,
     color: 'from-lime-500 to-green-700'
   },
@@ -83,7 +83,7 @@ export const CATEGORIES = [
     name: 'Succulents',
     slug: 'Succulents',
     description: 'Low-maintenance structural gems for sunny corners',
-    image: '/images/plants/indoor/zebra-haworthia.webp',
+    image: 'https://images.unsplash.com/photo-1520412099521-622d23948b0e?auto=format&fit=crop&q=80&w=400',
     count: 22,
     color: 'from-teal-500 to-cyan-700'
   },
@@ -92,7 +92,7 @@ export const CATEGORIES = [
     name: 'Herbal Plants',
     slug: 'Herbal',
     description: 'Grow your own kitchen apothecary',
-    image: '/images/plants/outdoor/tulsi-rama.webp',
+    image: 'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&q=80&w=400',
     count: 20,
     color: 'from-green-400 to-emerald-700'
   },
@@ -101,7 +101,7 @@ export const CATEGORIES = [
     name: 'Flowering Plants',
     slug: 'Flowering',
     description: 'Add color with beautiful seasonal blooms',
-    image: '/images/plants/outdoor/rose-red.webp',
+    image: 'https://images.unsplash.com/photo-1597362925123-77861d3fbac7?auto=format&fit=crop&q=80&w=400',
     count: 32,
     color: 'from-rose-500 to-pink-700'
   },
@@ -110,7 +110,7 @@ export const CATEGORIES = [
     name: 'Fruit Plants',
     slug: 'Fruit',
     description: 'Grow organic fruits on your terrace',
-    image: '/images/plants/outdoor/lemon-kagzi.webp',
+    image: 'https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&q=80&w=400',
     count: 15,
     color: 'from-orange-500 to-amber-700'
   }
@@ -377,8 +377,6 @@ export const BASE_PLANTS = [
     "oxygenRating": "Medium",
     "idealRoom": "Office",
     "story": "Native to dry grasslands and forests of Kenya and South Africa, the ZZ plant has adapted to survive extreme droughts, symbolizing stubborn durability.",
-    "propagationMethod": "Division or leaf cuttings",
-    "sku": "GN-ZZPLT-001"
   },
   {
     "id": "rubber-plant",
@@ -3638,7 +3636,6 @@ export const PLANTS = BASE_PLANTS.map(plant => {
     .slice(0, 4)
     .map(p => p.id);
 
-  // Dynamically resolve local assets paths based on category and ID
   const catFolder = plant.category.toLowerCase() === 'herbal' ? 'herbs' : plant.category.toLowerCase();
   const baseImg = `/images/plants/${catFolder}/${plant.id}.webp`;
   const imageGallery = [

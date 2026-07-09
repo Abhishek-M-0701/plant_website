@@ -154,6 +154,7 @@ export function searchPlants(plants, query) {
       p.sciName?.toLowerCase().includes(q) ||
       p.localName?.toLowerCase().includes(q) ||
       p.category.toLowerCase().includes(q) ||
+      p.idealRoom?.toLowerCase().includes(q) ||
       p.tags?.some((t) => t.toLowerCase().includes(q)) ||
       p.benefits?.some((b) => b.toLowerCase().includes(q)) ||
       p.description?.toLowerCase().includes(q)

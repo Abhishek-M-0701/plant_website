@@ -6,12 +6,12 @@ import { AppProviders } from './context';
 import { MainLayout } from './layouts/MainLayout';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
+import { Leaf } from 'lucide-react';
 import './styles/global.css';
 
 import PlantDetails from './pages/PlantDetails';
 import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
-import About from './pages/About';
 import Contact from './pages/Contact';
 import Care from './pages/Care';
 import Categories from './pages/Categories';
@@ -20,7 +20,7 @@ import Blog from './pages/Blog';
 // ── Lazy-loaded pages (added as project grows) ──
 const NotFound = () => (
   <div className="min-h-screen flex flex-col items-center justify-center text-center px-4 pt-20">
-    <span className="text-8xl mb-6">🌿</span>
+    <Leaf className="w-16 h-16 text-primary mb-6 animate-pulse" />
     <h1 className="text-5xl font-heading font-bold text-text mb-4">404</h1>
     <p className="text-xl text-text-muted mb-8">This page has wandered into the wilderness.</p>
     <a href="/" className="px-8 py-3 bg-primary text-white rounded-full font-medium hover:bg-primary-hover transition-colors">
@@ -43,7 +43,6 @@ createRoot(document.getElementById('root')).render(
               <Route path="/blog" element={<Blog />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/care" element={<Care />} />
               <Route path="*" element={<NotFound />} />

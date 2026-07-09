@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Helmet } from 'react-helmet-async';
-import { ArrowRight, Leaf, Compass, ShieldCheck, HelpCircle } from 'lucide-react';
+import { ArrowRight, Leaf, Compass, ShieldCheck, HelpCircle, Sofa, Bed, Laptop, Bath, Sun } from 'lucide-react';
 import { SectionWrapper, Container, Grid } from '../components/layout';
 import Button from '../components/ui/Button';
 import { useSearch } from '../context/SearchContext';
@@ -12,7 +12,7 @@ const MAIN_CATEGORIES = [
     id: 'Indoor',
     name: 'Indoor Plants',
     description: 'Transform your interiors with lush, low-light air purifiers.',
-    image: '/images/plants/indoor/snake-plant.webp',
+    image: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&q=80&w=600',
     count: '35 Varieties',
     color: 'from-emerald-500/20 to-emerald-950/80',
     linkType: 'category'
@@ -21,7 +21,7 @@ const MAIN_CATEGORIES = [
     id: 'Outdoor',
     name: 'Outdoor Plants',
     description: 'Bring vibrant color and fresh vibes to your garden & balcony.',
-    image: '/images/plants/outdoor/jasmine-mogra.webp',
+    image: 'https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?auto=format&fit=crop&q=80&w=600',
     count: '35 Varieties',
     color: 'from-lime-500/20 to-lime-950/80',
     linkType: 'category'
@@ -30,7 +30,7 @@ const MAIN_CATEGORIES = [
     id: 'Succulents',
     name: 'Succulents & Cacti',
     description: 'Low-maintenance structural architectural gems for sunny spots.',
-    image: '/images/plants/succulents/aloe-vera.webp',
+    image: 'https://images.unsplash.com/photo-1520412099521-622d23948b0e?auto=format&fit=crop&q=80&w=600',
     count: '22 Varieties',
     color: 'from-teal-500/20 to-teal-950/80',
     linkType: 'category'
@@ -39,7 +39,7 @@ const MAIN_CATEGORIES = [
     id: 'Herbal',
     name: 'Herbs & Apothecary',
     description: 'Grow aromatic leaves and traditional home remedies.',
-    image: '/images/plants/herbs/tulsi-rama.webp',
+    image: 'https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&q=80&w=600',
     count: '20 Varieties',
     color: 'from-green-500/20 to-green-950/80',
     linkType: 'category'
@@ -48,7 +48,7 @@ const MAIN_CATEGORIES = [
     id: 'Flowering',
     name: 'Flowering Plants',
     description: 'Stunning seasonal blooms that paint your space with colors.',
-    image: '/images/plants/outdoor/rose-red.webp',
+    image: 'https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&q=80&w=600',
     count: '32 Varieties',
     color: 'from-rose-500/20 to-rose-950/80',
     linkType: 'category'
@@ -57,7 +57,7 @@ const MAIN_CATEGORIES = [
     id: 'Fruit',
     name: 'Fruit Plants',
     description: 'Dwarf citrus and terrace trees yielding juicy fruits.',
-    image: '/images/plants/outdoor/lemon-kagzi.webp',
+    image: 'https://images.unsplash.com/photo-1522069169874-00324b8782d8?auto=format&fit=crop&q=80&w=600',
     count: '15 Varieties',
     color: 'from-amber-500/20 to-amber-950/80',
     linkType: 'category'
@@ -65,18 +65,18 @@ const MAIN_CATEGORIES = [
 ];
 
 const ROOMS = [
-  { id: 'Living Room', name: 'Living Room', desc: 'Bold Statement Foliage', emoji: '🛋️' },
-  { id: 'Bedroom', name: 'Bedroom', desc: 'Oxygen Boosters for Sleep', emoji: '🛌' },
-  { id: 'Office', name: 'Office Desk', desc: 'Focus & Stress Relief', emoji: '💻' },
-  { id: 'Bathroom', name: 'Bathroom', desc: 'Humidity Loving Ferns', emoji: '🚿' },
-  { id: 'Balcony', name: 'Balcony & Patio', desc: 'Sun Worshipping Bloomer', emoji: '☀️' }
+  { id: 'Living Room', name: 'Living Room', desc: 'Bold Statement Foliage', icon: Sofa },
+  { id: 'Bedroom', name: 'Bedroom', desc: 'Oxygen Boosters for Sleep', icon: Bed },
+  { id: 'Office', name: 'Office Desk', desc: 'Focus & Stress Relief', icon: Laptop },
+  { id: 'Bathroom', name: 'Bathroom', desc: 'Humidity Loving Ferns', icon: Bath },
+  { id: 'Balcony', name: 'Balcony & Patio', desc: 'Sun Worshipping Bloomer', icon: Sun }
 ];
 
 const SPECIALS = [
-  { id: 'air-purifying', name: 'Air Purifying', image: '/images/plants/indoor/monstera.webp', desc: 'Actively removes VOCs & toxins' },
-  { id: 'pet-friendly', name: 'Pet Friendly', image: '/images/plants/indoor/boston-fern.webp', desc: '100% non-toxic for cats & dogs' },
-  { id: 'lucky', name: 'Vastu & Lucky', image: '/images/plants/indoor/money-plant.webp', desc: 'Invites positive wealth & prosperity' },
-  { id: 'bonsai', name: 'Artisan Bonsai', image: '/images/plants/bonsai/bonsai-ficus.webp', desc: 'Handcrafted ancient dwarf trees' }
+  { id: 'air-purifying', name: 'Air Purifying', image: 'https://images.unsplash.com/photo-1545241047-6083a3684587?auto=format&fit=crop&q=80&w=400', desc: 'Actively removes VOCs & toxins' },
+  { id: 'pet-friendly', name: 'Pet Friendly', image: 'https://images.unsplash.com/photo-1517256064527-09c53b2d0bc6?auto=format&fit=crop&q=80&w=400', desc: '100% non-toxic for cats & dogs' },
+  { id: 'lucky', name: 'Vastu & Lucky', image: 'https://images.unsplash.com/photo-1597055181300-e3633a207518?auto=format&fit=crop&q=80&w=400', desc: 'Invites positive wealth & prosperity' },
+  { id: 'bonsai', name: 'Artisan Bonsai', image: 'https://images.unsplash.com/photo-1600565193348-f74bd3c7ccdf?auto=format&fit=crop&q=80&w=400', desc: 'Handcrafted ancient dwarf trees' }
 ];
 
 export default function Categories() {
@@ -185,7 +185,9 @@ export default function Categories() {
                   className="p-6 bg-surface border border-border rounded-3xl text-center shadow-soft hover:shadow-elegant transition-all duration-300 cursor-pointer"
                   onClick={() => handleCategoryClick(room.id, 'room')}
                 >
-                  <span className="text-4xl block mb-4">{room.emoji}</span>
+                  <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4 text-primary group-hover:scale-110 transition-transform">
+                    <room.icon className="w-6 h-6" />
+                  </div>
                   <h3 className="font-heading font-bold text-lg text-text mb-1">{room.name}</h3>
                   <p className="text-[11px] text-text-muted font-semibold">{room.desc}</p>
                 </motion.div>

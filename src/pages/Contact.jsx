@@ -81,111 +81,89 @@ export default function Contact() {
         </Container>
       </section>
 
-      {/* ─── FORM + MAPS SECTION ─── */}
+      {/* ─── FORM SECTION ─── */}
       <section className="py-20 bg-[#F8FAF7] border-y border-border">
-        <Container>
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-start">
-            {/* Form Column */}
-            <div className="bg-white p-8 md:p-10 rounded-[2.5rem] border border-border shadow-soft space-y-6">
-              <div>
-                <h2 className="text-3xl font-heading font-extrabold text-text">Send Message</h2>
-                <p className="text-xs text-text-muted mt-1 font-medium">We usually respond to botanical inquiries within 3–4 hours.</p>
-              </div>
+        <Container className="max-w-2xl">
+          {/* Form Column */}
+          <div className="bg-white p-8 md:p-10 rounded-[2.5rem] border border-border shadow-soft space-y-6">
+            <div>
+              <h2 className="text-3xl font-heading font-extrabold text-text text-center">Send Message</h2>
+              <p className="text-xs text-text-muted mt-1 font-medium text-center">We usually respond to botanical inquiries within 3–4 hours.</p>
+            </div>
 
-              <AnimatePresence mode="wait">
-                {submitted ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0 }}
-                    className="p-5 bg-primary/10 border border-primary/25 rounded-2xl text-center space-y-2 text-[#81C784]"
-                  >
-                    <CheckCircle2 className="w-10 h-10 mx-auto" />
-                    <h4 className="font-bold text-base text-text">Inquiry Succeeded</h4>
-                    <p className="text-xs text-text-muted">Your message was routed to the GreenNest greenhouse doctor.</p>
-                  </motion.div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Your Name</label>
-                        <input
-                          type="text"
-                          name="name"
-                          value={form.name}
-                          onChange={handleChange}
-                          placeholder="e.g. Abhi"
-                          className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all"
-                          required
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Your Email</label>
-                        <input
-                          type="email"
-                          name="email"
-                          value={form.email}
-                          onChange={handleChange}
-                          placeholder="your@email.com"
-                          className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all"
-                          required
-                        />
-                      </div>
-                    </div>
-
+            <AnimatePresence mode="wait">
+              {submitted ? (
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  className="p-5 bg-primary/10 border border-primary/25 rounded-2xl text-center space-y-2 text-[#81C784]"
+                >
+                  <CheckCircle2 className="w-10 h-10 mx-auto" />
+                  <h4 className="font-bold text-base text-text">Inquiry Succeeded</h4>
+                  <p className="text-xs text-text-muted">Your message was routed to the GreenNest greenhouse doctor.</p>
+                </motion.div>
+              ) : (
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Subject</label>
+                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Your Name</label>
                       <input
                         type="text"
-                        name="subject"
-                        value={form.subject}
+                        name="name"
+                        value={form.name}
                         onChange={handleChange}
-                        placeholder="e.g. Bulk Monstera delivery query"
+                        placeholder="e.g. Abhi"
                         className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all"
                         required
                       />
                     </div>
-
                     <div className="space-y-2">
-                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Message</label>
-                      <textarea
-                        rows={4}
-                        name="message"
-                        value={form.message}
+                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Your Email</label>
+                      <input
+                        type="email"
+                        name="email"
+                        value={form.email}
                         onChange={handleChange}
-                        placeholder="Write details of your question..."
-                        className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all resize-none"
+                        placeholder="your@email.com"
+                        className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all"
                         required
                       />
                     </div>
+                  </div>
 
-                    <Button type="submit" size="lg" className="rounded-full w-full bg-primary hover:bg-primary-hover text-white font-bold text-xs py-4">
-                      Submit Botanical Inquiry
-                    </Button>
-                  </form>
-                )}
-              </AnimatePresence>
-            </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Subject</label>
+                    <input
+                      type="text"
+                      name="subject"
+                      value={form.subject}
+                      onChange={handleChange}
+                      placeholder="e.g. Bulk Monstera delivery query"
+                      className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all"
+                      required
+                    />
+                  </div>
 
-            {/* Google Maps Column */}
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-3xl font-heading font-extrabold text-text">Our Greenhouse Nursery</h2>
-                <p className="text-xs text-text-muted mt-1 font-medium">Located in Indiranagar, Bengaluru. Come visit us for a tea.</p>
-              </div>
+                  <div className="space-y-2">
+                    <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">Message</label>
+                    <textarea
+                      rows={4}
+                      name="message"
+                      value={form.message}
+                      onChange={handleChange}
+                      placeholder="Write details of your question..."
+                      className="w-full px-4 py-3 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all resize-none"
+                      required
+                    />
+                  </div>
 
-              {/* Styled Maps Iframe Wrapper */}
-              <div className="relative aspect-[4/3] w-full rounded-[2.5rem] overflow-hidden border border-border shadow-soft bg-white">
-                <iframe
-                  title="GreenNest Greenhouse Location Map"
-                  src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3888.0016147492984!2d77.6387!3d12.9716!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bae16a6bb45564b%3A0xe543e57b98d3d9e8!2sIndiranagar%2C%20Bengaluru%2C%20Karnataka!5e0!3m2!1sen!2sin!4v1680000000000!5m2!1sen!2sin"
-                  className="absolute inset-0 w-full h-full border-0 grayscale hover:grayscale-0 transition-all duration-500"
-                  allowFullScreen=""
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-              </div>
-            </div>
+                  <Button type="submit" size="lg" className="rounded-full w-full bg-primary hover:bg-primary-hover text-white font-bold text-xs py-4">
+                    Submit Botanical Inquiry
+                  </Button>
+                </form>
+              )}
+            </AnimatePresence>
           </div>
         </Container>
       </section>

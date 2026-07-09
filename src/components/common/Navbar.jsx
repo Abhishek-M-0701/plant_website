@@ -16,7 +16,6 @@ const NAV_LINKS = [
   { label: 'Categories', to: '/categories' },
   { label: 'Plant Care', to: '/care' },
   { label: 'Blog', to: '/blog' },
-  { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
 
