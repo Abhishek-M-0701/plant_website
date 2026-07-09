@@ -31,7 +31,7 @@ export function discountPercent(original, sale) {
 
 // ─── WHATSAPP ─────────────────────────────────────────────────────────────────
 
-const WHATSAPP_NUMBER = '919876543210'; // Replace with real number (country code + number)
+const WHATSAPP_NUMBER = '919035205357';
 
 /**
  * Generate a formatted WhatsApp order URL for a single plant.
@@ -41,15 +41,14 @@ const WHATSAPP_NUMBER = '919876543210'; // Replace with real number (country cod
 export function generateWhatsAppMessageSingle(plant, quantity = 1) {
   const total = formatPrice(plant.price * quantity);
   const message = [
-    `🌿 *New Order from GreenNest Website*`,
+    `🌿 *New Inquiry from GreenNest*`,
     ``,
+    `Hello GreenNest! I would like to inquire about:`,
     `*Plant:* ${plant.name}`,
-    `*Qty:* ${quantity}`,
-    `*Price:* ${formatPrice(plant.price)} × ${quantity} = ${total}`,
+    `*Price:* ${formatPrice(plant.price)}`,
     ``,
-    `Please confirm availability and delivery details.`,
-    ``,
-    `Thank you! 🙏`,
+    `Please let me know its availability.`,
+    `Thank you! 🌱`,
   ].join('\n');
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -58,29 +57,49 @@ export function generateWhatsAppMessageSingle(plant, quantity = 1) {
 /**
  * Generate a formatted WhatsApp order URL from the entire cart.
  * @param {Array<{ name: string, price: number, quantity: number }>} cartItems
+ * @param {{ name?: string, location?: string, deliveryDate?: string }} [customerDetails]
  * @returns {string}  wa.me deep-link URL
  */
-export function generateWhatsAppCartMessage(cartItems) {
+export function generateWhatsAppCartMessage(cartItems, customerDetails = {}) {
   if (!cartItems.length) return '';
 
+  const { name = '', location = '', deliveryDate = '' } = customerDetails;
+
   const itemLines = cartItems
-    .map((item, i) =>
-      `${i + 1}. *${item.name}* × ${item.quantity} = ${formatPrice(item.price * item.quantity)}`
+    .map((item) =>
+      `• *${item.name}*\n  Quantity: ${item.quantity}\n  Price: ${formatPrice(item.price * item.quantity)}`
     )
-    .join('\n');
+    .join('\n\n');
 
   const grandTotal = cartItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const message = [
-    `🌿 *New Order from GreenNest Website*`,
+    `🌿 Hello GreenNest!`,
     ``,
-    `*Order Summary:*`,
+    `I would like to order the following plants.`,
+    ``,
+    `Customer Name: ${name || '[Not Provided]'}`,
+    ``,
+    `Location: ${location || '[Not Provided]'}`,
+    ``,
+    `Preferred Delivery Date: ${deliveryDate || '[Not Provided]'}`,
+    ``,
+    `🪴 Cart Items`,
+    ``,
     itemLines,
     ``,
-    `*Grand Total: ${formatPrice(grandTotal)}*`,
+    `Subtotal: ${formatPrice(grandTotal)}`,
     ``,
-    `Please confirm availability and delivery details.`,
-    `Thank you! 🙏`,
+    `Total Items: ${totalItems}`,
+    ``,
+    `Please let me know:`,
+    `• Availability`,
+    `• Final Price`,
+    `• Delivery Charges`,
+    `• Plant Care Instructions`,
+    ``,
+    `Thank you 🌱`,
   ].join('\n');
 
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -153,7 +172,11 @@ export function searchPlants(plants, query) {
 export function filterPlants(plants, filters = {}) {
   let result = [...plants];
 
-  const { categories, careLevel, water, light, petFriendly, airPurifying, maxPrice, inStock } = filters;
+  const { 
+    categories, careLevel, water, light, petFriendly, airPurifying, 
+    maxPrice, inStock, medicinal, beginnerFriendly, lowMaintenance,
+    size, humidity, growthRate, lucky, flowering, minRating, hasDiscount
+  } = filters;
 
   if (categories?.length) {
     result = result.filter((p) => categories.includes(p.category));
@@ -172,6 +195,36 @@ export function filterPlants(plants, filters = {}) {
   }
   if (airPurifying === true) {
     result = result.filter((p) => p.airPurifying === true);
+  }
+  if (medicinal === true) {
+    result = result.filter((p) => p.tags?.includes('medicinal') === true);
+  }
+  if (beginnerFriendly === true) {
+    result = result.filter((p) => p.care === 'Easy' || p.tags?.includes('beginner') === true);
+  }
+  if (lowMaintenance === true) {
+    result = result.filter((p) => p.care === 'Easy' || p.tags?.includes('low-maintenance') === true);
+  }
+  if (size?.length) {
+    result = result.filter((p) => size.includes(p.size) || (p.tags?.includes('mini') && size.includes('Small')) || (p.tags?.includes('large') && size.includes('Large')));
+  }
+  if (humidity?.length) {
+    result = result.filter((p) => humidity.includes(p.humidity));
+  }
+  if (growthRate?.length) {
+    result = result.filter((p) => growthRate.includes(p.growthRate));
+  }
+  if (lucky === true) {
+    result = result.filter((p) => p.tags?.includes('lucky') === true);
+  }
+  if (flowering === true) {
+    result = result.filter((p) => p.subcategory === 'Flowering' || p.tags?.includes('flowering') === true);
+  }
+  if (minRating) {
+    result = result.filter((p) => p.rating >= minRating);
+  }
+  if (hasDiscount === true) {
+    result = result.filter((p) => p.originalPrice > p.price);
   }
   if (maxPrice) {
     result = result.filter((p) => p.price <= maxPrice);
@@ -195,7 +248,7 @@ export function sortPlants(plants, sortKey = 'popular') {
   const sorted = [...plants];
   switch (sortKey) {
     case 'popular':
-      return sorted.sort((a, b) => (b.reviews ?? 0) - (a.reviews ?? 0));
+      return sorted.sort((a, b) => (b.reviewCount ?? 0) - (a.reviewCount ?? 0));
     case 'newest':
       return sorted.filter((p) => p.isNew).concat(sorted.filter((p) => !p.isNew));
     case 'price-low':
@@ -241,4 +294,40 @@ export function lsSet(key, value) {
   } catch {
     // Storage full or unavailable — fail silently
   }
+}
+
+/**
+ * Generates unique visual variations (transforms and filters) for each plant based on its ID
+ * to ensure that even plants using the same base template image look visually distinct.
+ * @param {string} id
+ * @returns {object}
+ */
+export function getPlantVisualStyles(id) {
+  if (!id) return {};
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) {
+    hash = id.charCodeAt(i) + ((hash << 5) - hash);
+  }
+  
+  const absHash = Math.abs(hash);
+  
+  // 1. Flip horizontally 50% of the time
+  const flip = absHash % 2 === 0;
+  
+  // 2. Rotate slightly between -3deg and +3deg
+  const rotation = (absHash % 7) - 3; 
+  
+  // 3. Shift leaf greenness slightly (hue-rotate -10deg to +10deg)
+  const hueShift = (absHash % 21) - 10;
+  
+  // 4. Vary brightness slightly (0.95 to 1.05)
+  const brightness = 0.95 + ((absHash % 11) / 100);
+  
+  // 5. Vary scale slightly (0.96 to 1.04)
+  const scale = 0.96 + ((absHash % 9) / 100);
+
+  return {
+    transform: `${flip ? 'scaleX(-1)' : 'scaleX(1)'} rotate(${rotation}deg) scale(${scale})`,
+    filter: `hue-rotate(${hueShift}deg) brightness(${brightness})`
+  };
 }

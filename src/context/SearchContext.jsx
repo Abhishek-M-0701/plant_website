@@ -15,8 +15,18 @@ const DEFAULT_FILTERS = {
   light: [],
   petFriendly: null,
   airPurifying: null,
+  medicinal: null,
+  beginnerFriendly: null,
+  lowMaintenance: null,
   maxPrice: null,
   inStock: false,
+  size: [],
+  humidity: [],
+  growthRate: [],
+  lucky: null,
+  flowering: null,
+  minRating: null,
+  hasDiscount: null,
 };
 
 // ─── PROVIDER ─────────────────────────────────────────────────────────────────
@@ -86,6 +96,18 @@ export function SearchProvider({ children }) {
     setFilters((prev) => ({ ...prev, [key]: value }));
   }, []);
 
+  const toggleFilter = useCallback((key, opt) => {
+    setFilters((prev) => {
+      const current = prev[key] || [];
+      return {
+        ...prev,
+        [key]: current.includes(opt)
+          ? current.filter((x) => x !== opt)
+          : [...current, opt],
+      };
+    });
+  }, []);
+
   const resetFilters = useCallback(() => {
     setFilters(DEFAULT_FILTERS);
     setQuery('');
@@ -98,8 +120,18 @@ export function SearchProvider({ children }) {
     if (filters.careLevel.length) count += filters.careLevel.length;
     if (filters.water.length) count += filters.water.length;
     if (filters.light.length) count += filters.light.length;
+    if (filters.size.length) count += filters.size.length;
+    if (filters.humidity.length) count += filters.humidity.length;
+    if (filters.growthRate.length) count += filters.growthRate.length;
     if (filters.petFriendly) count++;
     if (filters.airPurifying) count++;
+    if (filters.medicinal) count++;
+    if (filters.beginnerFriendly) count++;
+    if (filters.lowMaintenance) count++;
+    if (filters.lucky) count++;
+    if (filters.flowering) count++;
+    if (filters.minRating) count++;
+    if (filters.hasDiscount) count++;
     if (filters.maxPrice) count++;
     if (filters.inStock) count++;
     return count;
@@ -130,6 +162,7 @@ export function SearchProvider({ children }) {
     toggleWater,
     setMaxPrice,
     setFilter,
+    toggleFilter,
     resetFilters,
     activeFilterCount,
     isSearchOpen,

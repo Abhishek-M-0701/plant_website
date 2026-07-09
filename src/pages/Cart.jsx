@@ -5,13 +5,13 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ShoppingBag, Trash2, Heart, ArrowRight, MessageCircle, 
   Shield, Truck, Check, HelpCircle, Leaf, Sparkles, MapPin, 
-  ChevronRight, Minus, Plus 
+  ChevronRight, Minus, Plus, Calendar
 } from 'lucide-react';
 
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
 import { usePlants } from '../hooks/usePlants';
-import { formatPrice, discountPercent } from '../utils';
+import { formatPrice, discountPercent, generateWhatsAppCartMessage } from '../utils';
 import { SectionWrapper, Container, Grid, Flex, Stack, Divider } from '../components/layout';
 import Button from '../components/ui/Button';
 import PlantCard from '../components/plant/PlantCard';
@@ -26,6 +26,8 @@ export default function Cart() {
 
   // Shipping location state for checkout details
   const [locationInput, setLocationInput] = useState('');
+  const [nameInput, setNameInput] = useState('');
+  const [dateInput, setDateInput] = useState('');
 
   // Calculate order discounts / savings
   const savings = useMemo(() => {
@@ -60,26 +62,12 @@ export default function Cart() {
   const handleWhatsAppCheckout = () => {
     if (items.length === 0) return;
     
-    const lines = items.map((item, index) => {
-      return `${index + 1}. *${item.name}* × ${item.quantity} = ${formatPrice(item.price * item.quantity)}`;
-    }).join('\n');
-
-    const message = [
-      `🌿 *New Order Request from GreenNest*`,
-      ``,
-      `Hello, I would like to order the following plants:`,
-      ``,
-      lines,
-      ``,
-      `*Grand Total:* ${formatPrice(grandTotal)}`,
-      locationInput.trim() ? `*Delivery Location:* ${locationInput.trim()}` : `*Delivery Location:* [To be provided]`,
-      ``,
-      `Please confirm availability and delivery timelines.`,
-      `Thank you!`
-    ].join('\n');
-
-    const whatsappNumber = '919876543210';
-    const waUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+    const waUrl = generateWhatsAppCartMessage(items, {
+      name: nameInput.trim() || undefined,
+      location: locationInput.trim() || undefined,
+      deliveryDate: dateInput || undefined,
+    });
+    
     window.open(waUrl, '_blank', 'noopener,noreferrer');
   };
 
@@ -285,19 +273,52 @@ export default function Cart() {
                   </div>
 
                   {/* Shipping Info Prompt */}
-                  <div className="space-y-2.5">
-                    <label className="text-xs font-bold text-text-muted uppercase tracking-wider block">
-                      Delivery Location / City
-                    </label>
-                    <div className="relative">
-                      <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-text-muted" />
+                  <div className="space-y-3.5">
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+                        Customer Name
+                      </label>
                       <input 
                         type="text" 
-                        placeholder="e.g. Indiranagar, Bengaluru"
-                        value={locationInput}
-                        onChange={(e) => setLocationInput(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all"
+                        placeholder="Your full name"
+                        value={nameInput}
+                        onChange={(e) => setNameInput(e.target.value)}
+                        className="w-full px-4 py-2.5 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all text-text"
+                        required
                       />
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+                        Delivery Location / City
+                      </label>
+                      <div className="relative">
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+                        <input 
+                          type="text" 
+                          placeholder="e.g. Indiranagar, Bengaluru"
+                          value={locationInput}
+                          onChange={(e) => setLocationInput(e.target.value)}
+                          className="w-full pl-9 pr-4 py-2.5 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all text-text"
+                          required
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2">
+                      <label className="text-[10px] font-bold text-text-muted uppercase tracking-wider block">
+                        Preferred Delivery Date
+                      </label>
+                      <div className="relative">
+                        <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-text-muted" />
+                        <input 
+                          type="date" 
+                          value={dateInput}
+                          onChange={(e) => setDateInput(e.target.value)}
+                          className="w-full pl-9 pr-4 py-2.5 bg-background border border-border focus:border-primary rounded-xl outline-none text-sm transition-all text-text"
+                          required
+                        />
+                      </div>
                     </div>
                   </div>
 

@@ -118,7 +118,7 @@ export default function SearchOverlay() {
                         {liveResults.map((plant) => (
                           <li key={plant.id} role="option">
                             <Link
-                              to={`/plant/${plant.id}`}
+                              to={`/shop/${plant.id}`}
                               onClick={() => handleSelectResult(plant)}
                               className="flex items-center gap-4 px-3 py-3 rounded-xl hover:bg-black/5 dark:hover:bg-white/5 transition-colors group"
                             >

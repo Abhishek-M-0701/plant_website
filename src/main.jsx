@@ -13,6 +13,9 @@ import Cart from './pages/Cart';
 import Wishlist from './pages/Wishlist';
 import About from './pages/About';
 import Contact from './pages/Contact';
+import Care from './pages/Care';
+import Categories from './pages/Categories';
+import Blog from './pages/Blog';
 
 // ── Lazy-loaded pages (added as project grows) ──
 const NotFound = () => (
@@ -36,10 +39,13 @@ createRoot(document.getElementById('root')).render(
               <Route path="/" element={<Home />} />
               <Route path="/shop" element={<Shop />} />
               <Route path="/shop/:id" element={<PlantDetails />} />
+              <Route path="/categories" element={<Categories />} />
+              <Route path="/blog" element={<Blog />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/care" element={<Care />} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

@@ -4,7 +4,7 @@ import { X, MessageCircle, ShoppingBag, Droplets, Sun, Wind, Thermometer, Leaf, 
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useScrollLock } from '../../hooks/useScrollLock';
-import { formatPrice, generateWhatsAppMessageSingle } from '../../utils';
+import { formatPrice, generateWhatsAppMessageSingle, getPlantVisualStyles } from '../../utils';
 import Button from '../ui/Button';
 
 /**
@@ -68,12 +68,14 @@ export default function QuickViewModal({ plant, onClose }) {
               {/* ── Image panel ──────────────────────────────── */}
               <div className="md:w-2/5 shrink-0 bg-background">
                 <div className="aspect-square overflow-hidden">
-                  <img
-                    src={plant.gallery?.[selectedImg] ?? plant.image}
-                    alt={plant.name}
-                    className="w-full h-full object-cover"
-                    loading="eager"
-                  />
+                  <div style={getPlantVisualStyles(plant.id)} className="w-full h-full">
+                    <img
+                      src={plant.gallery?.[selectedImg] ?? plant.image}
+                      alt={plant.name}
+                      className="w-full h-full object-cover"
+                      loading="eager"
+                    />
+                  </div>
                 </div>
                 {plant.gallery?.length > 1 && (
                   <div className="flex gap-2 p-3 overflow-x-auto">
@@ -105,7 +107,7 @@ export default function QuickViewModal({ plant, onClose }) {
                       <Star key={i} className={`w-4 h-4 ${i < Math.round(plant.rating) ? 'fill-current' : 'fill-border text-border'}`} />
                     ))}
                   </div>
-                  <span className="text-sm text-text-muted">{plant.rating} ({plant.reviews} reviews)</span>
+                  <span className="text-sm text-text-muted">{plant.rating} ({plant.reviewCount} reviews)</span>
                 </div>
 
                 {/* Price */}

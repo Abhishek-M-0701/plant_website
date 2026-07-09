@@ -9,6 +9,7 @@ import { SearchInput, Select } from '../components/forms';
 import PlantCard from '../components/plant/PlantCard';
 import QuickViewModal from '../components/plant/QuickViewModal';
 import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
 import { formatPrice } from '../utils';
 
 // ─── Filter config ────────────────────────────────────────────────────────────
@@ -63,7 +64,7 @@ function FilterSidebar({ onClose, isMobile = false }) {
   const {
     filters, sortKey, setSortKey,
     toggleCategory, toggleCareLevel, toggleLight, toggleWater,
-    setFilter, resetFilters, activeFilterCount,
+    setFilter, toggleFilter, setMaxPrice, resetFilters, activeFilterCount,
   } = useSearch();
 
   return (
@@ -92,17 +93,49 @@ function FilterSidebar({ onClose, isMobile = false }) {
         </div>
       </div>
 
+      {/* Price Range Filter */}
+      <div className="mb-6 pb-6 border-b border-border">
+        <h4 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-3">Max Price</h4>
+        <div className="space-y-2">
+          <input
+            type="range"
+            min="100"
+            max="3000"
+            step="50"
+            value={filters.maxPrice || 3000}
+            onChange={(e) => setMaxPrice(Number(e.target.value))}
+            className="w-full accent-primary bg-border rounded-lg appearance-none h-1 cursor-pointer"
+          />
+          <div className="flex justify-between text-xs font-bold text-text-muted">
+            <span>₹100</span>
+            <span className="text-primary font-bold">Up to ₹{filters.maxPrice || 3000}</span>
+            <span>₹3000</span>
+          </div>
+        </div>
+      </div>
+
       <FilterSection title="Category" options={CATEGORY_OPTIONS} selected={filters.categories} onToggle={toggleCategory} />
       <FilterSection title="Care Level" options={CARE_OPTIONS} selected={filters.careLevel} onToggle={toggleCareLevel} />
       <FilterSection title="Sunlight" options={LIGHT_OPTIONS} selected={filters.light} onToggle={toggleLight} />
       <FilterSection title="Water Needs" options={WATER_OPTIONS} selected={filters.water} onToggle={toggleWater} />
+      
+      {/* Advanced Filters */}
+      <FilterSection title="Plant Size" options={['Small', 'Medium', 'Large']} selected={filters.size || []} onToggle={(opt) => toggleFilter('size', opt)} />
+      <FilterSection title="Humidity Needs" options={['Low', 'Medium', 'High']} selected={filters.humidity || []} onToggle={(opt) => toggleFilter('humidity', opt)} />
+      <FilterSection title="Growth Rate" options={['Slow', 'Medium', 'Fast']} selected={filters.growthRate || []} onToggle={(opt) => toggleFilter('growthRate', opt)} />
 
       <div className="mb-6">
-        <h4 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-3">Special</h4>
+        <h4 className="text-xs font-bold uppercase tracking-widest text-text-muted mb-3">Special & Sale</h4>
         <div className="flex flex-col gap-2">
           {[
             { key: 'petFriendly', label: '🐾 Pet Friendly' },
             { key: 'airPurifying', label: '🌿 Air Purifying' },
+            { key: 'medicinal', label: '🩺 Medicinal Herbs' },
+            { key: 'beginnerFriendly', label: '🌱 Beginner Friendly' },
+            { key: 'lowMaintenance', label: '🧹 Low Maintenance' },
+            { key: 'lucky', label: '🔮 Lucky Plants' },
+            { key: 'flowering', label: '🌸 Flowering Plants' },
+            { key: 'hasDiscount', label: '🏷️ On Sale / Discounted' },
             { key: 'inStock', label: '✅ In Stock Only' },
           ].map(({ key, label }) => (
             <label key={key} className="flex items-center gap-2.5 cursor-pointer group">
@@ -115,7 +148,7 @@ function FilterSidebar({ onClose, isMobile = false }) {
                   </svg>
                 )}
               </span>
-              <input type="checkbox" className="sr-only" checked={!!filters[key]} onChange={() => setFilter(key, !filters[key])} />
+              <input type="checkbox" className="sr-only" checked={!!filters[key]} onChange={() => setFilter(key, filters[key] ? null : true)} />
               <span className={`text-sm transition-colors ${filters[key] ? 'text-text font-medium' : 'text-text-muted group-hover:text-text'}`}>
                 {label}
               </span>
@@ -137,7 +170,10 @@ function FilterSidebar({ onClose, isMobile = false }) {
 
 // ─── Main Shop Page ───────────────────────────────────────────────────────────
 export default function Shop() {
-  const { query, setQuery, results, sortKey, setSortKey, activeFilterCount } = useSearch();
+  const { 
+    query, setQuery, results, sortKey, setSortKey, activeFilterCount, resetFilters,
+    filters, toggleCategory, toggleCareLevel, toggleLight, toggleWater, toggleFilter, setFilter, setMaxPrice
+  } = useSearch();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const [quickViewPlant, setQuickViewPlant] = useState(null);
 
@@ -209,20 +245,91 @@ export default function Shop() {
                 </p>
               </div>
 
+              {/* Active Filter Chips */}
+              {activeFilterCount > 0 && (
+                <div className="flex flex-wrap gap-2 mb-6">
+                  {filters.categories.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      {c}
+                      <button onClick={() => toggleCategory(c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {filters.careLevel.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Care: {c}
+                      <button onClick={() => toggleCareLevel(c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {filters.light.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Light: {c}
+                      <button onClick={() => toggleLight(c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {filters.water.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Water: {c}
+                      <button onClick={() => toggleWater(c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {filters.size.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Size: {c}
+                      <button onClick={() => toggleFilter('size', c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {filters.humidity.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Humidity: {c}
+                      <button onClick={() => toggleFilter('humidity', c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {filters.growthRate.map((c) => (
+                    <span key={c} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Speed: {c}
+                      <button onClick={() => toggleFilter('growthRate', c)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  ))}
+                  {[
+                    { key: 'petFriendly', label: '🐾 Pet Friendly' },
+                    { key: 'airPurifying', label: '🌿 Air Purifying' },
+                    { key: 'medicinal', label: '🩺 Medicinal' },
+                    { key: 'beginnerFriendly', label: '🌱 Beginner Friendly' },
+                    { key: 'lowMaintenance', label: '🧹 Low Maintenance' },
+                    { key: 'lucky', label: '🔮 Lucky' },
+                    { key: 'flowering', label: '🌸 Flowering' },
+                    { key: 'hasDiscount', label: '🏷️ Sale' },
+                    { key: 'inStock', label: '✅ In Stock' },
+                  ].map(({ key, label }) => {
+                    if (!filters[key]) return null;
+                    return (
+                      <span key={key} className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                        {label}
+                        <button onClick={() => setFilter(key, null)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                      </span>
+                    );
+                  })}
+                  {filters.maxPrice && filters.maxPrice < 3000 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold border border-primary/20">
+                      Price: ≤ ₹{filters.maxPrice}
+                      <button onClick={() => setMaxPrice(null)} className="hover:text-primary-hover"><X className="w-3 h-3" /></button>
+                    </span>
+                  )}
+                  <button onClick={resetFilters} className="text-xs text-text-muted hover:text-primary font-bold underline transition-colors">
+                    Clear All
+                  </button>
+                </div>
+              )}
+
               <AnimatePresence mode="popLayout">
                 {results.length === 0 ? (
-                  <motion.div
-                    key="empty"
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0 }}
-                    className="py-24 flex flex-col items-center text-center"
-                  >
-                    <span className="text-6xl mb-4">🔍</span>
-                    <h3 className="text-xl font-heading font-bold text-text mb-2">No plants found</h3>
-                    <p className="text-text-muted mb-6">Try adjusting your filters or search term.</p>
-                    <Button variant="outline" onClick={() => {}}>Clear All Filters</Button>
-                  </motion.div>
+                  <EmptyState
+                    icon="🔍"
+                    title="No plants found"
+                    description="Try adjusting your filters or search term."
+                    actionText="Clear All Filters"
+                    onClick={resetFilters}
+                  />
                 ) : (
                   <motion.div
                     layout

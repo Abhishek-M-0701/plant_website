@@ -7,13 +7,13 @@ import {
   ChevronLeft, ChevronRight, Star, Share2, Copy, Check, 
   Plus, Minus, Info, Calendar, Award, Shield, Truck, 
   Clock, CheckCircle2, ChevronDown, Sparkles, X, ZoomIn, 
-  ArrowLeft, Home, BookOpen, ThumbsUp
+  ArrowLeft, Home, BookOpen, ThumbsUp, Compass, ShieldCheck, Thermometer
 } from 'lucide-react';
 
 import { usePlants } from '../hooks/usePlants';
 import { useCart } from '../context/CartContext';
 import { useWishlist } from '../context/WishlistContext';
-import { formatPrice, discountPercent, generateWhatsAppMessageSingle } from '../utils';
+import { formatPrice, discountPercent, generateWhatsAppMessageSingle, getPlantVisualStyles } from '../utils';
 import { SectionWrapper, Container, Grid, Flex, Stack, Divider } from '../components/layout';
 import Button from '../components/ui/Button';
 import PlantCard from '../components/plant/PlantCard';
@@ -62,6 +62,30 @@ export default function PlantDetails() {
 
   // Active navigation tab on scroll
   const [activeTab, setActiveTab] = useState('description');
+
+  // Sticky Buy Box and PIN Code delivery details
+  const [pinCode, setPinCode] = useState('');
+  const [deliveryMessage, setDeliveryMessage] = useState('');
+  const [showStickyBuyBox, setShowStickyBuyBox] = useState(false);
+  const [selectedSize, setSelectedSize] = useState('Medium');
+
+  // Track scroll position to trigger sticky buy box
+  useEffect(() => {
+    const handleStickyScroll = () => {
+      setShowStickyBuyBox(window.scrollY > 600);
+    };
+    window.addEventListener('scroll', handleStickyScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleStickyScroll);
+  }, []);
+
+  const handlePinCheck = (e) => {
+    e.preventDefault();
+    if (pinCode.length === 6 && /^\d+$/.test(pinCode)) {
+      setDeliveryMessage(`✓ Free shipping available. Delivery estimated by ${new Date(Date.now() + 3 * 24 * 60 * 60 * 1000).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}.`);
+    } else {
+      setDeliveryMessage('✗ Invalid PIN Code. Please enter a 6-digit numeric code.');
+    }
+  };
 
   // References for scroll tracking sections
   const sectionRefs = {
@@ -413,18 +437,20 @@ export default function PlantDetails() {
                   setZoomScale(1);
                 }}
               >
-                <motion.img
-                  key={activeImageIndex}
-                  initial={{ opacity: 0, scale: 1.05 }}
-                  animate={{ opacity: 1, scale: isZoomed ? 1.4 : 1 }}
-                  transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-                  src={plant.gallery[activeImageIndex]}
-                  alt={`${plant.name} main view`}
-                  className="w-full h-full object-cover origin-center"
-                  style={isZoomed ? {
-                    transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`
-                  } : undefined}
-                />
+                <div style={getPlantVisualStyles(plant.id)} className="w-full h-full">
+                  <motion.img
+                    key={activeImageIndex}
+                    initial={{ opacity: 0, scale: 1.05 }}
+                    animate={{ opacity: 1, scale: isZoomed ? 1.4 : 1 }}
+                    transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+                    src={plant.gallery[activeImageIndex]}
+                    alt={`${plant.name} main view`}
+                    className="w-full h-full object-cover origin-center"
+                    style={isZoomed ? {
+                      transformOrigin: `${zoomPosition.x}% ${zoomPosition.y}%`
+                    } : undefined}
+                  />
+                </div>
 
                 {/* Floating badge info overlay */}
                 <div className="absolute top-4 left-4 flex flex-col gap-2">
@@ -541,9 +567,36 @@ export default function PlantDetails() {
                 </div>
               </div>
 
+              {/* Plant Size Selection & Visual Scale */}
+              <div className="space-y-3 pt-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-text-muted">Select Plant Size</span>
+                <div className="flex gap-2">
+                  {['Small', 'Medium', 'Large'].map((s) => {
+                    const active = selectedSize === s;
+                    return (
+                      <button
+                        key={s}
+                        onClick={() => setSelectedSize(s)}
+                        className={`flex-grow py-3 px-4 rounded-xl border text-xs font-bold transition-all ${
+                          active
+                            ? 'border-primary bg-primary/5 text-primary'
+                            : 'border-border bg-surface text-text-muted hover:border-primary/50'
+                        }`}
+                      >
+                        {s} ({s === 'Small' ? '25cm' : s === 'Medium' ? '60cm' : '100cm'})
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="p-3 bg-surface border border-border rounded-xl flex items-center justify-between text-xs text-text-muted">
+                  <span className="flex items-center gap-1.5"><Compass className="w-4 h-4 text-primary animate-pulse" /> Height: {plant.height}</span>
+                  <span className="flex items-center gap-1.5"><Award className="w-4 h-4 text-primary" /> Pot Size: {plant.potSize || '6 inch'}</span>
+                </div>
+              </div>
+
               {/* Availability Badges */}
-              <div className="flex items-center gap-2 text-sm">
-                <span className={`w-2.5 h-2.5 rounded-full ${plant.inStock !== false ? 'bg-emerald-500' : 'bg-red-500 animate-pulse'}`} />
+              <div className="flex items-center gap-2 text-sm pt-2">
+                <span className={`w-2.5 h-2.5 rounded-full ${plant.inStock !== false ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
                 <span className="font-semibold text-text-muted">
                   {plant.inStock !== false ? 'Currently in Stock & Ready to Ship' : 'Out of Stock'}
                 </span>
@@ -647,10 +700,45 @@ export default function PlantDetails() {
                   )}
                 </AnimatePresence>
 
-              </div>
-            </div>
+                {/* Pin Code Delivery Check */}
+                <div className="pt-4 border-t border-border space-y-3">
+                  <span className="text-xs font-bold uppercase tracking-wider text-text-muted block">Delivery & Pin Code</span>
+                  <form onSubmit={handlePinCheck} className="flex gap-2">
+                    <input
+                      type="text"
+                      maxLength={6}
+                      placeholder="Enter 6-Digit PIN Code..."
+                      value={pinCode}
+                      onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
+                      className="flex-1 px-4 py-2.5 rounded-xl border border-border bg-surface text-xs focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary transition-all font-semibold"
+                    />
+                    <button type="submit" className="px-5 py-2.5 bg-primary text-white rounded-xl text-xs font-bold hover:bg-primary-hover transition-colors">
+                      Check
+                    </button>
+                  </form>
+                  {deliveryMessage && (
+                    <p className={`text-xs font-semibold ${deliveryMessage.includes('✓') ? 'text-primary' : 'text-red-500'}`}>
+                      {deliveryMessage}
+                    </p>
+                  )}
+                </div>
 
-          </div>
+                {/* Trust policy & secure payments */}
+                <div className="p-4 bg-primary/5 rounded-2xl border border-primary/10 flex flex-col gap-2 text-xs text-text-muted">
+                  <span className="flex items-center gap-2 font-bold text-[#1B4332]"><ShieldCheck className="w-4 h-4 text-primary" /> Safe & Secure Guarantee</span>
+                  <p className="leading-relaxed text-[11px]">100% Transit Protection. Free replacements if damaged on arrival. Secure end-to-end encrypted checkouts.</p>
+                  <div className="flex gap-2 mt-1 items-center justify-between opacity-80">
+                    <span className="font-semibold text-[9px] uppercase tracking-wider">Accepted Payments:</span>
+                    <div className="flex gap-1.5 text-[9px] font-bold">
+                      <span className="bg-white px-2 py-0.5 rounded border border-border">UPI</span>
+                      <span className="bg-white px-2 py-0.5 rounded border border-border">CARD</span>
+                      <span className="bg-white px-2 py-0.5 rounded border border-border">COD</span>
+                    </div>
+                  </div>
+                </div>
+
+              </div></div>
+            </div>
         </Container>
 
         {/* ─── STICKY SECTION NAVIGATION TABS ─── */}
@@ -1074,6 +1162,39 @@ export default function PlantDetails() {
             </motion.div>
           )}
         </AnimatePresence>
+
+      {/* Sticky Buy Box (Apple/Dyson Style) */}
+      <AnimatePresence>
+        {showStickyBuyBox && (
+          <motion.div
+            initial={{ y: 80, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 80, opacity: 0 }}
+            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+            className="fixed bottom-0 inset-x-0 bg-surface/95 backdrop-blur-md border-t border-border z-40 py-4 shadow-elegant hidden md:block"
+          >
+            <Container className="flex items-center justify-between gap-6">
+              <div className="flex items-center gap-3">
+                <img src={plant.gallery[0]} alt={plant.name} className="w-12 h-12 rounded-xl object-cover border border-border" />
+                <div className="text-left">
+                  <h4 className="font-heading font-bold text-text text-sm">{plant.name}</h4>
+                  <p className="text-xs text-text-muted italic">{plant.scientificName}</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-6">
+                <span className="text-xl font-extrabold text-primary">{formatPrice(plant.price)}</span>
+                <button
+                  onClick={handleAddToCart}
+                  disabled={plant.inStock === false}
+                  className="px-8 py-3 bg-primary hover:bg-primary-hover text-white text-xs font-bold rounded-full transition-all disabled:bg-border disabled:text-text-muted shadow-soft flex items-center gap-2"
+                >
+                  <ShoppingBag className="w-4 h-4" /> Add to Cart
+                </button>
+              </div>
+            </Container>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       </div>
     </>
